@@ -10,9 +10,9 @@ transcription apps were monthly subscriptions. Here you bring your own API key a
 pay the provider only for the minutes you actually send.
 
 Made by [Luram AI Agency](https://luram.gr) in Thessaloniki, Greece. MIT licence.
-The interface is in Greek.
+The interface is in Greek, with a dark and a light theme.
 
-![Start screen](docs/screenshots/1-home.png)
+![Adding a file: duration, size and cost show up before you press anything](docs/screenshots/demo-drop.gif)
 
 ## What it does
 
@@ -35,25 +35,29 @@ The interface is in Greek.
 
 ![A file added, ready to transcribe](docs/screenshots/2-file-and-options.png)
 
+![Dark and light theme](docs/screenshots/4-light.png)
+
 ## Install
 
-You need Windows, Python (tested on 3.14), and [FFmpeg](https://ffmpeg.org/) on your PATH.
-The app opens finished transcripts in Notepad, which is why it is Windows only for now.
+You need Windows, [Python](https://www.python.org/downloads/) (tick "Add python.exe to PATH"
+during its install; tested on 3.14) and, for video and big files, [FFmpeg](https://ffmpeg.org/)
+(`winget install Gyan.FFmpeg`). The app opens finished transcripts in Notepad, which is why it
+is Windows only for now.
 
-```bash
-git clone https://github.com/Breakzoras/soundwaver.git
-cd soundwaver
-python -m venv venv
-venv\Scripts\pip install -r requirements.txt
-venv\Scripts\python app.py
-```
+1. Download the code: the green **Code** button, then **Download ZIP**, and unzip it.
+   Or `git clone https://github.com/Breakzoras/soundwaver.git`.
+2. Double click `start.bat`. The first time it builds its own Python folder and installs what
+   it needs (a minute or two, once). Then it opens `http://localhost:4300` in your browser.
+3. A welcome window asks for your key. Pick ElevenLabs or OpenAI, paste the key, press
+   **Test and save** (on screen: «Δοκιμή και αποθήκευση»). Only a key that passes the test is saved.
 
-It opens `http://localhost:4300` in your browser. Open Settings (the cog, top right),
-paste your ElevenLabs and/or OpenAI key, press Test, then Save. `start.bat` does the
-last step with a double click.
+From then on, `start.bat` just starts the app.
 
-Your keys stay in `config.json` next to `app.py`. That file is in `.gitignore`; never
-commit it. `config.example.json` shows the shape.
+![The welcome window on first run](docs/screenshots/demo-welcome.gif)
+
+Your keys stay in `config.json` next to `app.py`, on your computer only. That file is in
+`.gitignore`; never commit it. `config.example.json` shows the shape. You can change keys
+later in Settings (the cog, top right).
 
 ![Settings](docs/screenshots/3-settings.png)
 
