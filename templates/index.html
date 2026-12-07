@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soundwaver</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111419'/><g fill='%236C63FF'><rect x='4' y='12' width='3' height='8' rx='1.5'/><rect x='9' y='8' width='3' height='16' rx='1.5'/><rect x='14' y='5' width='3' height='22' rx='1.5'/><rect x='19' y='9' width='3' height='14' rx='1.5'/><rect x='24' y='11' width='3' height='10' rx='1.5'/></g></svg>">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <svg class="logo-icon" viewBox="0 0 32 32" width="36" height="36">
+                <rect width="32" height="32" rx="6" fill="#1a1d24"/>
+                <g fill="#6C63FF">
+                    <rect x="4" y="12" width="3" height="8" rx="1.5"/>
+                    <rect x="9" y="8" width="3" height="16" rx="1.5"/>
+                    <rect x="14" y="5" width="3" height="22" rx="1.5"/>
+                    <rect x="19" y="9" width="3" height="14" rx="1.5"/>
+                    <rect x="24" y="11" width="3" height="10" rx="1.5"/>
+                </g>
+            </svg>
+            <h1>Soundwaver</h1>
+        </div>
+        <button class="btn-settings" id="btn-settings" title="Ρυθμίσεις">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- API Key Warning -->
+        <div class="alert alert-warning" id="api-warning" style="display:none;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span>Δεν έχει οριστεί API key. <a href="#" id="link-settings">Πήγαινε στις Ρυθμίσεις</a></span>
+        </div>
+
+        <!-- File Selection -->
+        <section class="card file-section">
+            <h2>Αρχεία Ήχου</h2>
+
+            <!-- Drop zone (always visible, accepts multiple) -->
+            <div class="drop-zone" id="drop-zone">
+                <input type="file" id="audio-file" accept=".mp3,.wav,.m4a,.flac,.ogg,.aac,.wma,.aiff,.mp4,.mkv,.avi,.mov,.webm" multiple style="display:none">
+                <svg class="drop-zone-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <div class="drop-zone-text">
+                    <strong>Σύρε εδώ αρχεία</strong> ή <a href="#" id="link-browse">διάλεξε από τον υπολογιστή</a>
+                </div>
+                <div class="drop-zone-hint">Ένα ή πολλά μαζί (audio + video)</div>
+            </div>
+
+            <!-- File list (shown when files selected) -->
+            <div class="file-list-section" id="file-list-section" style="display:none;">
+                <div class="file-list-header">
+                    <div class="file-list-summary" id="file-list-summary">--</div>
+                    <button class="btn btn-sm btn-clear" id="btn-clear-files" type="button">Καθάρισμα</button>
+                </div>
+                <div class="file-list" id="file-list"></div>
+
+                <!-- Bulk-only: Combined / Separate toggle -->
+                <div class="bulk-output-toggle" id="bulk-output-toggle" style="display:none;">
+                    <label class="bulk-output-label">Έξοδος για το batch:</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="bulk-output-mode" value="combined" checked>
+                            <span class="radio-pill">Ένα notepad ενιαίο</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="bulk-output-mode" value="separate">
+                            <span class="radio-pill">Πολλά notepads (ένα ανά αρχείο)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Options -->
+        <section class="card options-section">
+            <h2>Επιλογές Μεταγραφής</h2>
+            <div class="options-grid">
+                <div class="option-group">
+                    <label for="sel-engine">Μηχανή Μεταγραφής</label>
+                    <select id="sel-engine" class="input-select">
+                        <option value="elevenlabs">ElevenLabs Scribe v2</option>
+                        <option value="openai">OpenAI</option>
+                    </select>
+                    <span class="engine-hint" id="engine-hint"></span>
+                </div>
+                <div class="option-group">
+                    <label for="sel-language">Γλώσσα</label>
+                    <select id="sel-language" class="input-select">
+                        <option value="el">Ελληνικά</option>
+                        <option value="en">Αγγλικά</option>
+                    </select>
+                </div>
+                <div class="option-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="chk-timestamps" checked>
+                        <span class="toggle-switch"></span>
+                        Timestamps [MM:SS]
+                    </label>
+                </div>
+                <div class="option-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="chk-diarization">
+                        <span class="toggle-switch"></span>
+                        Αναγνώριση Ομιλητών (A, B, C)
+                    </label>
+                </div>
+                <div class="option-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="chk-filler-removal">
+                        <span class="toggle-switch"></span>
+                        Αφαίρεση Fillers (um, uh, hmm, yeah)
+                    </label>
+                </div>
+                <div class="option-group" id="speakers-group" style="display:none;">
+                    <label for="sel-speakers">Μέγιστοι Ομιλητές</label>
+                    <select id="sel-speakers" class="input-select">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5" selected>5</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transcribe Button -->
+        <button class="btn btn-transcribe" id="btn-transcribe" disabled>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                <path d="M19 10v2a7 7 0 01-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+            Μεταγραφή
+        </button>
+
+        <!-- Progress -->
+        <section class="card progress-section" id="progress-section" style="display:none;">
+            <h2 id="progress-title">Μεταγραφή σε εξέλιξη...</h2>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="progress-info">
+                <span id="progress-percent">0%</span>
+                <span id="progress-eta">Εκτιμώμενος χρόνος: υπολογισμός...</span>
+            </div>
+            <!-- Bulk-only: current file label -->
+            <div class="progress-current" id="progress-current" style="display:none;"></div>
+        </section>
+
+        <!-- Result -->
+        <section class="card result-section" id="result-section" style="display:none;">
+            <h2 id="result-title">Αποτέλεσμα</h2>
+            <div class="result-stats" id="result-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Ακρίβεια</span>
+                    <span class="stat-value" id="result-accuracy">--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Κόστος</span>
+                    <span class="stat-value" id="result-cost">--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Αρχείο</span>
+                    <span class="stat-value" id="result-file">--</span>
+                </div>
+            </div>
+
+            <!-- Bulk results summary (shown only in bulk mode) -->
+            <div class="bulk-summary" id="bulk-summary" style="display:none;">
+                <div class="bulk-summary-stats">
+                    <div class="bulk-stat bulk-stat-success">
+                        <span class="bulk-stat-num" id="bulk-success-count">0</span>
+                        <span class="bulk-stat-label">Επιτυχημένα</span>
+                    </div>
+                    <div class="bulk-stat bulk-stat-failed">
+                        <span class="bulk-stat-num" id="bulk-failed-count">0</span>
+                        <span class="bulk-stat-label">Απέτυχαν</span>
+                    </div>
+                    <div class="bulk-stat">
+                        <span class="bulk-stat-num" id="bulk-total-cost">--</span>
+                        <span class="bulk-stat-label">Συνολικό κόστος</span>
+                    </div>
+                </div>
+                <div class="bulk-failed-list" id="bulk-failed-list" style="display:none;"></div>
+            </div>
+
+            <div class="result-path" id="result-path" style="display:none;"></div>
+            <div class="result-actions" id="result-actions" style="display:none;">
+                <button class="btn btn-primary btn-action" id="btn-open-file">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                    Άνοιγμα Αρχείου
+                </button>
+                <button class="btn btn-action" id="btn-open-folder">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+                    </svg>
+                    Άνοιγμα Φακέλου
+                </button>
+            </div>
+            <div class="result-message" id="result-message"></div>
+        </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="modal-settings" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Ρυθμίσεις</h2>
+                <button class="btn-close" id="btn-close-settings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group">
+                    <label for="set-engine">Προεπιλεγμένη Μηχανή</label>
+                    <select id="set-engine" class="input-select">
+                        <option value="elevenlabs">ElevenLabs Scribe v2</option>
+                        <option value="openai">OpenAI</option>
+                    </select>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-apikey">ElevenLabs API Key</label>
+                    <div class="input-with-btn">
+                        <input type="password" id="set-apikey" class="input-text" placeholder="Επικόλλησε το API key...">
+                        <button class="btn btn-sm" id="btn-toggle-key" title="Εμφάνιση/Απόκρυψη">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                        <button class="btn btn-sm btn-accent" id="btn-test-key">Δοκιμή</button>
+                    </div>
+                    <span class="settings-hint" id="key-status"></span>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-openai-key">OpenAI API Key</label>
+                    <div class="input-with-btn">
+                        <input type="password" id="set-openai-key" class="input-text" placeholder="Επικόλλησε το OpenAI API key...">
+                        <button class="btn btn-sm" id="btn-toggle-openai-key" title="Εμφάνιση/Απόκρυψη">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                        <button class="btn btn-sm btn-accent" id="btn-test-openai-key">Δοκιμή</button>
+                    </div>
+                    <span class="settings-hint" id="openai-key-status"></span>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-output">Φάκελος Εξόδου</label>
+                    <input type="text" id="set-output" class="input-text" placeholder="C:\Users\...\Transcripts">
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-language">Προεπιλεγμένη Γλώσσα</label>
+                    <select id="set-language" class="input-select">
+                        <option value="el">Ελληνικά</option>
+                        <option value="en">Αγγλικά</option>
+                    </select>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-model">Μοντέλο ElevenLabs</label>
+                    <select id="set-model" class="input-select">
+                        <option value="scribe_v2">Scribe v2 (το τρέχον)</option>
+                        <option value="scribe_v1">Scribe v1 (παλιό)</option>
+                    </select>
+                    <span class="settings-hint">Το v2 είναι πιο ακριβές και πιο φθηνό. Άφησέ το.</span>
+                </div>
+
+
+                <div class="settings-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="set-timestamps" checked>
+                        <span class="toggle-switch"></span>
+                        Timestamps
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="set-diarization">
+                        <span class="toggle-switch"></span>
+                        Αναγνώριση Ομιλητών
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="set-filler-removal">
+                        <span class="toggle-switch"></span>
+                        Αφαίρεση Fillers (um, uh, hmm)
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="set-autoopen" checked>
+                        <span class="toggle-switch"></span>
+                        Αυτόματο άνοιγμα σε Notepad
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="set-compress" checked>
+                        <span class="toggle-switch"></span>
+                        Αυτόματη συμπίεση WAV → MP3
+                    </label>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-maxspeakers">Μέγιστοι Ομιλητές</label>
+                    <select id="set-maxspeakers" class="input-select">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5" selected>5</option>
+                        <option value="8">8</option>
+                        <option value="10">10</option>
+                    </select>
+                </div>
+
+                <div class="settings-divider">
+                    <h3>Για καλύτερο αποτέλεσμα</h3>
+                    <p>Όλα δουλεύουν και κλειστά. Άνοιξε μόνο ό,τι σου χρειάζεται.</p>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-openai-model">Μοντέλο OpenAI</label>
+                    <select id="set-openai-model" class="input-select">
+                        <option value="auto">Αυτόματο (συνιστάται)</option>
+                        <option value="gpt-transcribe">gpt-transcribe ($0.0045/λεπτό)</option>
+                        <option value="gpt-4o-mini-transcribe">gpt-4o-mini-transcribe ($0.003/λεπτό)</option>
+                        <option value="gpt-4o-transcribe-diarize">gpt-4o-transcribe-diarize ($0.006/λεπτό)</option>
+                        <option value="whisper-1">whisper-1 (παλιό, $0.006/λεπτό)</option>
+                    </select>
+                    <span class="settings-hint">
+                        Στο Αυτόματο διαλέγει μόνο του: όταν θέλεις ομιλητές παίρνει το diarize,
+                        αλλιώς το φθηνότερο gpt-transcribe.
+                    </span>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-keyterms">Λεξικό δικών σου όρων</label>
+                    <textarea id="set-keyterms" class="input-text" rows="5"
+                        placeholder="Μία λέξη ή φράση ανά γραμμή, π.χ.&#10;OpenClaw&#10;OneClickClaw&#10;Ερμής&#10;Webdock"></textarea>
+                    <span class="settings-hint">
+                        Λέξεις που θέλεις να γράφονται σωστά: ονόματα, τεχνικοί όροι, μάρκες.
+                        Μέχρι 100 γραμμές. <strong>Προσοχή: χρεώνει 0,05 δολάρια την ώρα παραπάνω
+                        όταν δεν είναι άδειο.</strong> Άδειο σημαίνει καμία επιπλέον χρέωση.
+                    </span>
+                </div>
+
+                <div class="settings-group">
+                    <label>Επιπλέον αρχεία εξόδου</label>
+                    <div class="settings-inline">
+                        <label class="checkbox-label"><input type="checkbox" id="set-fmt-srt"> SRT (υπότιτλοι)</label>
+                        <label class="checkbox-label"><input type="checkbox" id="set-fmt-docx"> Word</label>
+                        <label class="checkbox-label"><input type="checkbox" id="set-fmt-pdf"> PDF</label>
+                        <label class="checkbox-label"><input type="checkbox" id="set-fmt-html"> HTML</label>
+                    </div>
+                    <span class="settings-hint">
+                        Βγαίνουν δίπλα στο .txt, στην ίδια κλήση, χωρίς δεύτερη χρέωση.
+                        Δουλεύει μόνο με ElevenLabs. Προτεινόμενο: όλα κλειστά, άνοιξε το SRT
+                        όταν φτιάχνεις υπότιτλους.
+                    </span>
+                </div>
+
+                <div class="settings-group">
+                    <label for="set-diar-sensitivity">Ευαισθησία ομιλητών</label>
+                    <select id="set-diar-sensitivity" class="input-select">
+                        <option value="auto">Αυτόματη (συνιστάται)</option>
+                        <option value="fewer">Λιγότεροι ομιλητές</option>
+                        <option value="more">Περισσότεροι ομιλητές</option>
+                    </select>
+                    <span class="settings-hint" id="diar-sensitivity-hint"></span>
+                    <span class="settings-hint">
+                        Άλλαξέ το μόνο όταν το αποτέλεσμα σε αδικεί: «Λιγότεροι» όταν σπάει έναν
+                        άνθρωπο σε δύο, «Περισσότεροι» όταν ενώνει δύο σε έναν.
+                    </span>
+                </div>
+
+                <div class="settings-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="set-speaker-rename">
+                        <span class="toggle-switch"></span>
+                        Ρώτα ονόματα ομιλητών πριν την αποθήκευση
+                    </label>
+                </div>
+                <span class="settings-hint">
+                    Όταν βρεθούν δύο ή περισσότεροι ομιλητές, ρωτάει ποιος είναι ο Α και ποιος ο Β
+                    πριν γράψει το αρχείο. Προτεινόμενο: κλειστό, γιατί προσθέτει ένα βήμα.
+                </span>
+
+                <div class="settings-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="set-mark-lowconf">
+                        <span class="toggle-switch"></span>
+                        Σήμανση αμφίβολων λέξεων
+                    </label>
+                </div>
+                <span class="settings-hint">
+                    Οι λέξεις που δεν άκουσε καθαρά γράφονται ως **λέξη**, για να τις βρεις
+                    γρήγορα. Δουλεύει μόνο με ElevenLabs. Προτεινόμενο: κλειστό, γιατί λερώνει
+                    το κείμενο. Άνοιξέ το σε ηχογραφήσεις με θόρυβο.
+                </span>
+                <div class="settings-group" id="conf-threshold-group" hidden>
+                    <label for="set-conf-threshold">Πόσο αυστηρά (0.1 χαλαρό, 0.9 αυστηρό)</label>
+                    <input type="number" id="set-conf-threshold" class="input-text"
+                           min="0.1" max="0.95" step="0.05" value="0.5">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="btn-save-settings">Αποθήκευση</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Size Warning Modal -->
+    <div class="modal-overlay" id="modal-size" style="display:none;">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h2>Μεγάλο Αρχείο</h2>
+                <button class="btn-close" id="btn-close-size">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="size-message">Το αρχείο υπερβαίνει το όριο 2GB.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="btn-compress-yes">Ναι, συμπίεσε</button>
+                <button class="btn" id="btn-compress-no" style="background:var(--bg-input);color:var(--text-primary);">Ακύρωση</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overwrite Confirmation Modal -->
+    <div class="modal-overlay" id="modal-overwrite" style="display:none;">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h2>Υπάρχει ήδη αρχείο</h2>
+                <button class="btn-close" id="btn-close-overwrite">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="overwrite-message">Το αρχείο υπάρχει ήδη. Τι θέλεις να κάνεις;</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="btn-overwrite">Αντικατάσταση</button>
+                <button class="btn btn-primary" id="btn-keep-both">Κράτα και τα δύο</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Speaker Names Modal -->
+    <div class="modal-overlay" id="modal-speakers" style="display:none;">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h2>Ποιος μιλάει;</h2>
+                <button class="btn-close" id="btn-close-speakers">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Βρέθηκαν οι παρακάτω ομιλητές. Γράψε ονόματα ή άφησέ τα κενά.</p>
+                <div id="speaker-inputs"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="btn-apply-speakers">Εφαρμογή</button>
+                <button class="btn" id="btn-skip-speakers" style="background:var(--bg-input);color:var(--text-primary);">Παράλειψη</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio elements for sound alerts -->
+    <audio id="sound-success" preload="auto">
+        <source src="/static/sounds/success.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-error" preload="auto">
+        <source src="/static/sounds/error.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "api_key": "",
+  "openai_api_key": "",
+  "transcription_engine": "elevenlabs",
+  "output_folder": "transcripts",
+  "default_language": "el"
+}
