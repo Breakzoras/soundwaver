@@ -49,7 +49,7 @@ is Windows only for now.
 2. Double click `start.bat`. The first time it builds its own Python folder and installs what
    it needs (a minute or two, once). Then it opens `http://localhost:4300` in your browser.
 3. A welcome window asks for your key. Pick ElevenLabs or OpenAI, paste the key, press
-   **Test and save** (on screen: «Δοκιμή και αποθήκευση»). Only a key that passes the test is saved.
+   **Test and save** (on screen: «Δοκιμή και αποθήκευση»). If the test fails, it tells you why in plain words.
 
 From then on, `start.bat` just starts the app.
 
